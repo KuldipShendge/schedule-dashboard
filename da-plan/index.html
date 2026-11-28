@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>30-Day DA Plan Tracker</title>
+  <link rel="icon" href="data:,">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="da-plan.css">
+  <script src="plan-data.js" defer></script>
+  <script src="da-plan.js" defer></script>
+</head>
+<body>
+  <header class="page-header">
+    <div class="container">
+      <a class="back-link" href="../">← Study Accountability Tracker</a>
+      <div class="header-row">
+        <div>
+          <h1 id="plan-title"></h1>
+          <p class="target">Target readiness <strong id="plan-target"></strong></p>
+        </div>
+        <div class="date-setting">
+          <label for="start-date">Plan start date</label>
+          <input id="start-date" type="date" aria-describedby="start-warning">
+          <p class="warning" id="start-warning" aria-live="polite" hidden>Day 1 is planned for a Monday. Your selected date will still be used.</p>
+        </div>
+      </div>
+      <dl class="stats" aria-label="Plan progress">
+        <div class="stat"><dt>Days completed</dt><dd id="completed-stat">0 / 30</dd></div>
+        <div class="stat stat-accent"><dt>Overall progress</dt><dd id="progress-stat">0%</dd></div>
+        <div class="stat"><dt>Hours logged</dt><dd id="hours-stat">0 h</dd></div>
+        <div class="stat"><dt>Current streak</dt><dd id="streak-stat">0 days</dd></div>
+        <div class="stat workbook-stat">
+          <dt>Workbook</dt>
+          <dd id="workbook-stat"><span class="got"><strong id="got-stat">0</strong> Got it</span><span class="practice"><strong id="practice-stat">0</strong> Needs Practice</span><span><strong id="unstarted-stat">0</strong> Not started</span></dd>
+        </div>
+      </dl>
+      <div class="actions" aria-label="Progress and Workbook tools">
+        <button type="button" id="export-progress">Export progress (.json)</button>
+        <button type="button" id="import-progress">Import progress</button>
+        <button type="button" id="import-questions">Import Workbook questions</button>
+        <button type="button" id="remove-questions" hidden>Remove question text</button>
+        <button type="button" class="danger" id="reset-progress">Reset plan progress</button>
+        <input id="progress-file" type="file" accept=".json,application/json" hidden>
+        <input id="questions-file" type="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="muted notice" id="question-count" hidden></p>
+      <p class="notice" id="message" role="status" hidden></p>
+      <p class="notice warning" id="storage-warning" role="alert" hidden>Progress can't be saved in this browser</p>
+    </div>
+  </header>
+  <main class="container tracker">
+    <section id="intro" class="intro" aria-label="Plan introduction"></section>
+    <div class="week-tabs" id="week-tabs" role="tablist" aria-label="Plan weeks"></div>
+    <div id="weeks"></div>
+  </main>
+</body>
+</html>

@@ -92,6 +92,22 @@ body {
   letter-spacing: 0.05em;
 }
 
+.da-plan-link {
+  display: inline-block;
+  margin-top: 0.9rem;
+  padding: 0.65rem 0.9rem;
+  background: #132442;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-sm);
+  color: #dbeafe;
+  font-size: 0.9rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.da-plan-link:hover { background: #1a3154; }
+.da-plan-link:focus-visible { outline: 2px solid #93c5fd; outline-offset: 3px; }
+
 .week-nav {
   display: flex;
   gap: 0.5rem;
