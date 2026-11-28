@@ -5,17 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>30-Day DA Plan Tracker</title>
   <link rel="icon" href="data:,">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../css/theme.css">
   <link rel="stylesheet" href="da-plan.css">
   <script src="plan-data.js" defer></script>
   <script src="da-plan.js" defer></script>
 </head>
 <body>
+  <header class="site-header">
+    <nav class="container site-nav" aria-label="Study trackers">
+      <a class="site-brand" href="../">Study Dashboard</a>
+      <div class="site-nav-links">
+        <a href="../study-accountability/">Accountability</a>
+        <a href="details/">30-Days Details</a>
+        <a href="./" aria-current="page">DA Plan Tracker</a>
+      </div>
+    </nav>
+  </header>
   <header class="page-header">
     <div class="container">
-      <a class="back-link" href="../">← Study Accountability Tracker</a>
       <div class="header-row">
         <div>
           <h1 id="plan-title"></h1>
@@ -52,7 +59,6 @@
     </div>
   </header>
   <main class="container tracker">
-    <section id="intro" class="intro" aria-label="Plan introduction"></section>
     <div class="week-tabs" id="week-tabs" role="tablist" aria-label="Plan weeks"></div>
     <div id="weeks"></div>
   </main>

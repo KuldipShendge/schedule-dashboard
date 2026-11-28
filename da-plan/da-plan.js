@@ -38,6 +38,7 @@
   const introControls = new Map();
   const overviewStatuses = new Map();
   const byId = id => document.getElementById(id);
+  const detailsPage = byId('intro');
 
   function element(tag, className = '', ...children) {
     const node = document.createElement(tag);
@@ -116,6 +117,8 @@
       blocks: value => Array.isArray(value) && value.length <= day.blocks.length && value.every(isBoolean),
       topics: value => validMap(value, key => topicKeys.has(key), isBoolean),
       udemy: value => indexedBooleans(value, day.udemy),
+      handbookDone: value => topicKeys.size > 0 && isBoolean(value),
+      udemyDone: value => !!day.udemy?.length && isBoolean(value),
       applied: value => indexedBooleans(value, day.applied),
       verified: isBoolean,
       wb: value => validMap(value, key => workbookKeys.has(key), status =>
@@ -177,12 +180,18 @@
   }
 
   let progress = readStorage(progressKey, validProgress) ?? freshProgress();
-  let questions = readStorage(questionsKey, validQuestions)?.questions ?? {};
+  let questions = detailsPage ? {} : readStorage(questionsKey, validQuestions)?.questions ?? {};
   let notesSaveTimer;
 
-  function saveProgress() {
+  function syncSavedIntro() {
+    const saved = readStorage(progressKey, validProgress);
+    if (saved) progress.ui.introOpen = saved.ui.introOpen;
+  }
+
+  function saveProgress({ keepIntro = true } = {}) {
     clearTimeout(notesSaveTimer);
     notesSaveTimer = undefined;
+    if (keepIntro) syncSavedIntro();
     writeStorage(progressKey, progress);
   }
 
@@ -198,6 +207,15 @@
     return dayState(n).wb?.[id] ?? 'unstarted';
   }
 
+  function sectionDone(day, field) {
+    const state = dayState(day.n);
+    if (state[field] !== undefined) return state[field];
+    if (field === 'handbookDone') {
+      return day.handbook.every((book, group) => book.topics.every((_, index) => state.topics?.[group + '-' + index]));
+    }
+    return day.udemy.every((_, index) => state.udemy?.[index]);
+  }
+
   function getDayMetrics(day) {
     const state = dayState(day.n);
     let total = 0;
@@ -208,11 +226,8 @@
       return Boolean(value);
     }
 
-    const blocksDone = day.blocks.map((_, index) => count(state.blocks?.[index])).every(Boolean);
-    (day.handbook ?? []).forEach((book, group) => {
-      book.topics.forEach((_, index) => count(state.topics?.[group + '-' + index]));
-    });
-    (day.udemy ?? []).forEach((_, index) => count(state.udemy?.[index]));
+    if (day.handbook?.length) count(sectionDone(day, 'handbookDone'));
+    if (day.udemy?.length) count(sectionDone(day, 'udemyDone'));
     const appliedDone = (day.applied ?? []).map((_, index) => count(state.applied?.[index])).every(Boolean);
     const verified = !day.done || count(state.verified);
     const workbook = { got: 0, practice: 0, unstarted: 0 };
@@ -238,9 +253,8 @@
     let requiredDone = appliedDone && verified && requiredWorkbookDone && drillDone;
     if (day.selfTest) requiredDone = attempted;
     if (parts.length) requiredDone = scored;
-    const autoDone = blocksDone && requiredDone;
     let status = checked || attempted || state.actualHours || state.notes?.trim() ? 'in-progress' : 'pending';
-    if (autoDone || state.manual === 'done') status = 'done';
+    if (requiredDone || state.manual === 'done') status = 'done';
     if (state.manual === 'missed') status = 'missed';
 
     return { total, checked, status, workbook, correct, attempted, points, possible };
@@ -274,11 +288,15 @@
       }
     }
     for (const [n, controls] of dayControls) controls.card.open = n === progress.ui.openDay;
-    for (const [id, details] of introControls) details.open = !!progress.ui.introOpen[id];
+  }
+
+  function clearDayLink() {
+    if (/^#day-\d+$/.test(location.hash)) history.replaceState(null, '', location.pathname + location.search);
   }
 
   function showWeek(week) {
     if (progress.ui.week === week) return;
+    clearDayLink();
     progress.ui.week = week;
     progress.ui.openDay = null;
     syncView(true);
@@ -293,6 +311,12 @@
     const { card, summary } = dayControls.get(day.n);
     summary.focus({ preventScroll: true });
     card.scrollIntoView({ block: 'start' });
+  }
+
+  function openLinkedDay() {
+    const match = /^#day-(\d+)$/.exec(location.hash);
+    const day = match && dayByNumber.get(Number(match[1]));
+    if (day) jumpToDay(day);
   }
 
   function tableScroll(table, label) {
@@ -314,15 +338,14 @@
   function overviewTable() {
     const rows = plan.days.map(day => {
       const link = element('a', '', 'Day ' + day.n);
-      link.href = '#day-' + day.n;
+      link.href = '../#day-' + day.n;
       const status = element('td');
       overviewStatuses.set(day.n, status);
       const row = element('tr', 'overview-row ' + day.type, element('td', '', link),
         ...[day.weekday, day.subject, day.title, minutesLabel(day.total)].map(text => element('td', '', text)), status);
       row.addEventListener('click', event => {
-        if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        jumpToDay(day);
+        if (event.target.closest('a') || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        location.assign(link.href);
       });
       return row;
     });
@@ -343,7 +366,7 @@
       }
       case 'links': return element('div', 'downloads', ...block.items.map(([label, href]) => {
         const link = element('a', 'download', label);
-        link.href = href;
+        link.href = '../' + href;
         link.download = '';
         return link;
       }));
@@ -352,29 +375,51 @@
   }
 
   function renderIntro() {
-    introControls.clear();
-    overviewStatuses.clear();
-    byId('intro').replaceChildren(...plan.intro.map(section => {
+    detailsPage.replaceChildren(...plan.intro.map(section => {
       const summary = element('summary', '', section.title);
       const content = element('div', 'intro-body', ...section.blocks.map(block => introBlock(block, section.title)));
       const details = element('details', 'intro-card', summary, content);
+      details.id = section.id;
       introControls.set(section.id, details);
       summary.addEventListener('click', event => {
         event.preventDefault();
-        details.open = !details.open;
-        progress.ui.introOpen[section.id] = details.open;
-        saveProgress();
+        setIntroOpen(section.id, !details.open);
       });
       return details;
     }));
   }
 
+  function refreshDetails() {
+    for (const [id, details] of introControls) details.open = !!progress.ui.introOpen[id];
+    for (const day of plan.days) {
+      const { status, checked, total } = getDayMetrics(day);
+      const cell = overviewStatuses.get(day.n);
+      const pct = percent(checked, total) + '%';
+      cell.textContent = status === 'done' ? '✓' : status === 'missed' ? '✗' : pct;
+      cell.className = status;
+      cell.setAttribute('aria-label', dayLabels[status] + ' · ' + pct);
+    }
+  }
+
+  function setIntroOpen(id, open) {
+    progress = readStorage(progressKey, validProgress) ?? progress;
+    progress.ui.introOpen[id] = open;
+    writeStorage(progressKey, progress);
+    refreshDetails();
+  }
+
+  function openLinkedIntro() {
+    const id = location.hash.slice(1);
+    const details = introControls.get(id);
+    if (!details) return;
+    if (!details.open) setIntroOpen(id, true);
+    details.scrollIntoView({ block: 'start' });
+  }
+
   function updateDay(n, field, value, key) {
     const state = editableDay(n);
     if (key === undefined) state[field] = value;
-    else if (field === 'blocks') {
-      state.blocks = dayByNumber.get(n).blocks.map((_, i) => i === key ? value : !!state.blocks?.[i]);
-    } else {
+    else {
       state[field] ??= {};
       if (value === undefined) delete state[field][key];
       else state[field][key] = value;
@@ -387,7 +432,8 @@
     const state = dayState(day.n);
     const input = element('input');
     input.type = 'checkbox';
-    input.checked = !!(key === undefined ? state[field] : state[field]?.[key]);
+    input.checked = field === 'handbookDone' || field === 'udemyDone' ? sectionDone(day, field)
+      : !!(key === undefined ? state[field] : state[field]?.[key]);
     if (orderedLabel) input.setAttribute('aria-label', orderedLabel);
     input.addEventListener('change', () => updateDay(day.n, field, input.checked, key));
     return element('label', 'check', input, element('span', '', label));
@@ -405,8 +451,10 @@
   }
 
   function timePlan(day) {
-    const rows = day.blocks.map((block, index) => element('div', 'block-row',
-      check(day, 'blocks', block.label, index), element('span', 'duration', minutesLabel(block.min))));
+    const rows = day.blocks.map(block => element('div', 'block-row',
+      element('dt', '', block.label), element('dd', 'duration', minutesLabel(block.min))));
+    rows.push(element('div', 'block-row time-total total', element('dt', '', 'Total'),
+      element('dd', 'duration', minutesLabel(day.total))));
     const hours = element('input');
     hours.type = 'number';
     hours.min = '0';
@@ -418,20 +466,27 @@
       const value = hours.value === '' ? 0 : hours.valueAsNumber;
       if (validHours(value)) updateDay(day.n, 'actualHours', value);
     });
-    return section('Time plan', ...rows, element('p', 'total', 'Total · ' + minutesLabel(day.total)),
+    return section('Time plan', element('dl', 'time-blocks', ...rows),
       labeledField('hours-' + day.n, 'Actual hours today', hours));
   }
 
+  function studySection(day, title, field, ...content) {
+    const toggle = check(day, field, 'Done', undefined, title + ' done');
+    toggle.classList.add('section-check');
+    return element('section', 'day-section',
+      element('div', 'day-section-heading', element('h3', '', title), toggle), ...content);
+  }
+
   function handbookTopics(day) {
-    return section('Handbook topics', ...day.handbook.flatMap((book, group) => [
+    return studySection(day, 'Handbook topics', 'handbookDone', ...day.handbook.flatMap(book => [
       element('p', 'group-title', book.book),
-      element('div', 'check-list', ...book.topics.map((topic, index) => check(day, 'topics', topic, group + '-' + index)))
+      element('ul', '', ...book.topics.map(topic => element('li', '', topic)))
     ]));
   }
 
   function udemyLectures(day) {
-    const rows = day.udemy.map((item, index) => element('tr', '',
-      element('td', '', item.section), element('td', '', check(day, 'udemy', item.lecture, index)),
+    const rows = day.udemy.map(item => element('tr', '',
+      element('td', '', item.section), element('td', '', item.lecture),
       element('td', '', item.duration)));
     const totalLabel = element('td', '', 'Total');
     totalLabel.colSpan = 2;
@@ -440,7 +495,7 @@
         element('tr', '', totalLabel, element('td', '', minutesLabel(day.udemyMin)))));
     const content = [tableScroll(table, 'Day ' + day.n + ' Udemy lectures')];
     if (day.udemy_note) content.push(element('p', 'muted small', day.udemy_note));
-    return section('Udemy lectures', ...content);
+    return studySection(day, 'Udemy lectures', 'udemyDone', ...content);
   }
 
   function appliedPractice(day) {
@@ -578,6 +633,7 @@
     card.id = 'day-' + day.n;
     summary.addEventListener('click', event => {
       event.preventDefault();
+      clearDayLink();
       progress.ui.openDay = card.open ? null : day.n;
       syncView();
       saveProgress();
@@ -585,8 +641,10 @@
 
     const controls = { card, summary, date, badge, status, bar, percentLabel, workbook: new Map() };
     dayControls.set(day.n, controls);
-    if (day.why) body.append(section('Why today matters', element('p', 'callout', day.why)));
-    if (day.blocks) body.append(timePlan(day));
+    const brief = element('div', 'day-brief');
+    if (day.why) brief.append(section('Why today matters', element('p', '', day.why)));
+    if (day.blocks) brief.append(timePlan(day));
+    if (brief.childElementCount) body.append(brief);
     if (day.handbook?.length) body.append(handbookTopics(day));
     if (day.udemy?.length) body.append(udemyLectures(day));
     if (day.applied || day.done) body.append(appliedPractice(day));
@@ -680,10 +738,6 @@
       controls.status.dataset.status = metrics.status;
       controls.complete.textContent = state.manual === 'done' ? 'Clear complete override' : 'Mark day complete';
       controls.miss.textContent = state.manual === 'missed' ? 'Clear missed override' : 'Mark day missed';
-      const overview = overviewStatuses.get(day.n);
-      overview.textContent = metrics.status === 'done' ? '✓' : metrics.status === 'missed' ? '✗' : pct + '%';
-      overview.className = metrics.status;
-      overview.setAttribute('aria-label', dayLabels[metrics.status] + ' · ' + pct + '%');
 
       if (controls.score) controls.score.textContent = 'Score · ' + metrics.points + ' / ' + metrics.possible;
       if (controls.selfTest) {
@@ -724,7 +778,6 @@
 
   function render() {
     syncDate();
-    renderIntro();
     renderWeeks();
     syncView(true);
     refreshMetrics();
@@ -758,6 +811,25 @@
     });
   }
 
+  if (detailsPage) {
+    byId('details-plan-title').textContent = plan.title;
+    renderIntro();
+    refreshDetails();
+    openLinkedIntro();
+    window.addEventListener('hashchange', openLinkedIntro);
+    const syncDetails = () => {
+      progress = readStorage(progressKey, validProgress) ?? freshProgress();
+      refreshDetails();
+    };
+    window.addEventListener('storage', event => {
+      if (event.key === progressKey || event.key === null) syncDetails();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) syncDetails();
+    });
+    return;
+  }
+
   byId('plan-title').textContent = plan.title;
   byId('plan-target').textContent = plan.target;
   byId('start-date').addEventListener('change', event => {
@@ -766,6 +838,7 @@
       syncDate();
       return;
     }
+    clearDayLink();
     progress.startDate = date;
     progress.ui.week = 1;
     progress.ui.openDay = null;
@@ -777,6 +850,7 @@
   });
 
   byId('export-progress').addEventListener('click', () => {
+    syncSavedIntro();
     const blob = new Blob([JSON.stringify(progress, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = element('a');
@@ -788,8 +862,9 @@
 
   filePicker('import-progress', 'progress-file', validProgress, data => {
     if (!window.confirm('Replace the current plan progress with this backup?')) return;
+    clearDayLink();
     progress = data;
-    saveProgress();
+    saveProgress({ keepIntro: false });
     render();
     message('Progress imported.');
   }, 'That file is not a valid DA Plan progress backup.');
@@ -811,6 +886,7 @@
 
   byId('reset-progress').addEventListener('click', () => {
     if (!window.confirm('Reset all DA Plan progress in this browser?')) return;
+    clearDayLink();
     progress = freshProgress();
     clearTimeout(notesSaveTimer);
     notesSaveTimer = undefined;
@@ -824,4 +900,6 @@
   });
   chooseDateView();
   render();
+  window.addEventListener('load', openLinkedDay, { once: true });
+  window.addEventListener('hashchange', openLinkedDay);
 })();

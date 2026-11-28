@@ -1,0 +1,52 @@
+@import url("https://fonts.googleapis.com/css2?family=Manrope:wght@400..800&display=swap");
+
+:root {
+  --bg: #f9f6ed;
+  --surface: #fffdf7;
+  --surface-hover: #f5f5ff;
+  --border: #c9c9d4;
+  --text: #171b32;
+  --text-muted: #424a60;
+  --accent: #263bbd;
+  --accent-deep: #1b286e;
+  --accent-light: #e7e8fc;
+  --accent-glow: rgb(38 59 189 / 17%);
+  --warm: #ffd7b4;
+  --done: #17654b;
+  --done-bg: #e6f2e8;
+  --missed: #a1303b;
+  --missed-bg: #f9e7e9;
+  --pending: #647087;
+  --warning: #815111;
+  --radius: 12px;
+  --radius-sm: 6px;
+  --shadow: 0 5px 16px rgb(27 40 110 / 7%);
+  --font: Manrope, "Segoe UI", sans-serif;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 1rem/1.6 var(--font); }
+button, input, select, textarea { font: inherit; }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+.container { width: min(1120px, calc(100% - 3rem)); margin-inline: auto; }
+.site-header { position: sticky; top: 0; z-index: 5; border-bottom: 1px solid var(--border); background: var(--bg); }
+.site-nav { display: flex; justify-content: space-between; align-items: center; gap: 0.3rem 1rem; min-height: 64px; }
+.site-nav a { padding-block: 0.5rem; color: var(--text); text-decoration: none; font-size: 0.9rem; font-weight: 750; }
+.site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--accent); text-decoration: underline; }
+.site-nav .site-brand { color: var(--accent-deep); font-size: 1.15rem; font-weight: 800; letter-spacing: -0.035em; }
+.site-nav-links { display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+
+@media (max-width: 699px) {
+  .container { width: calc(100% - 1.6rem); }
+  .site-nav { align-items: flex-start; flex-direction: column; padding-block: 0.3rem; gap: 0; }
+  .site-nav a { font-size: 0.81rem; padding-block: 0.28rem; }
+  .site-nav-links { gap: 0 0.85rem; }
+}
+
+@media (max-height: 420px) {
+  .site-header { position: static; }
+}
