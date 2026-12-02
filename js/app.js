@@ -3,198 +3,64 @@
 
   const STORAGE_KEY = 'study-accountability-aug2026';
 
-  const WEEKS = [
-    {
-      id: 1,
-      label: 'Week 1',
-      range: '03 Aug – 09 Aug',
-      duration: 25,
-      startDate: '2026-08-03',
-      days: [
-        { name: 'Monday', date: '2026-08-03', slots: [
-          { id: 'w1-d1-s1', label: 'Slot 1', time: '9:30 – 9:55 AM' },
-          { id: 'w1-d1-s2', label: 'Slot 2', time: '11:30 – 11:55 AM' },
-          { id: 'w1-d1-s3', label: 'Slot 3', time: '2:30 – 2:55 PM' },
-          { id: 'w1-d1-s4', label: 'Slot 4', time: '4:30 – 4:55 PM' },
-        ]},
-        { name: 'Tuesday', date: '2026-08-04', slots: [
-          { id: 'w1-d2-s1', label: 'Slot 1', time: '9:30 – 9:55 AM' },
-          { id: 'w1-d2-s2', label: 'Slot 2', time: '11:30 – 11:55 AM' },
-          { id: 'w1-d2-s3', label: 'Slot 3', time: '2:30 – 2:55 PM' },
-          { id: 'w1-d2-s4', label: 'Slot 4', time: '4:30 – 4:55 PM' },
-        ]},
-        { name: 'Wednesday', date: '2026-08-05', slots: [
-          { id: 'w1-d3-s1', label: 'Slot 1', time: '9:30 – 9:55 AM' },
-          { id: 'w1-d3-s2', label: 'Slot 2', time: '11:30 – 11:55 AM' },
-          { id: 'w1-d3-s3', label: 'Slot 3', time: '2:30 – 2:55 PM' },
-          { id: 'w1-d3-s4', label: 'Slot 4', time: '4:30 – 4:55 PM' },
-        ]},
-        { name: 'Thursday', date: '2026-08-06', slots: [
-          { id: 'w1-d4-s1', label: 'Slot 1', time: '9:30 – 9:55 AM' },
-          { id: 'w1-d4-s2', label: 'Slot 2', time: '11:30 – 11:55 AM' },
-          { id: 'w1-d4-s3', label: 'Slot 3', time: '2:30 – 2:55 PM' },
-          { id: 'w1-d4-s4', label: 'Slot 4', time: '4:30 – 4:55 PM' },
-        ]},
-        { name: 'Friday', date: '2026-08-07', slots: [
-          { id: 'w1-d5-s1', label: 'Slot 1', time: '9:30 – 9:55 AM' },
-          { id: 'w1-d5-s2', label: 'Slot 2', time: '11:30 – 11:55 AM' },
-          { id: 'w1-d5-s3', label: 'Slot 3', time: '2:30 – 2:55 PM' },
-          { id: 'w1-d5-s4', label: 'Slot 4', time: '4:30 – 4:55 PM' },
-        ]},
-        { name: 'Saturday', date: '2026-08-08', slots: [
-          { id: 'w1-d6-s1', label: 'Slot 1', time: '9:30 – 9:55 AM' },
-          { id: 'w1-d6-s2', label: 'Slot 2', time: '11:30 – 11:55 AM' },
-          { id: 'w1-d6-s3', label: 'Slot 3', time: '2:30 – 2:55 PM' },
-          { id: 'w1-d6-s4', label: 'Slot 4', time: '4:30 – 4:55 PM' },
-        ]},
-        { name: 'Sunday', date: '2026-08-09', sunday: true, testId: 'w1-d7-test' },
-      ],
-    },
-    {
-      id: 2,
-      label: 'Week 2',
-      range: '10 Aug – 16 Aug',
-      duration: 40,
-      startDate: '2026-08-10',
-      days: [
-        { name: 'Monday', date: '2026-08-10', slots: [
-          { id: 'w2-d1-s1', label: 'Slot 1', time: '9:30 – 10:10 AM' },
-          { id: 'w2-d1-s2', label: 'Slot 2', time: '11:30 AM – 12:10 PM' },
-          { id: 'w2-d1-s3', label: 'Slot 3', time: '2:30 – 3:10 PM' },
-          { id: 'w2-d1-s4', label: 'Slot 4', time: '4:30 – 5:10 PM' },
-        ]},
-        { name: 'Tuesday', date: '2026-08-11', slots: [
-          { id: 'w2-d2-s1', label: 'Slot 1', time: '9:30 – 10:10 AM' },
-          { id: 'w2-d2-s2', label: 'Slot 2', time: '11:30 AM – 12:10 PM' },
-          { id: 'w2-d2-s3', label: 'Slot 3', time: '2:30 – 3:10 PM' },
-          { id: 'w2-d2-s4', label: 'Slot 4', time: '4:30 – 5:10 PM' },
-        ]},
-        { name: 'Wednesday', date: '2026-08-12', slots: [
-          { id: 'w2-d3-s1', label: 'Slot 1', time: '9:30 – 10:10 AM' },
-          { id: 'w2-d3-s2', label: 'Slot 2', time: '11:30 AM – 12:10 PM' },
-          { id: 'w2-d3-s3', label: 'Slot 3', time: '2:30 – 3:10 PM' },
-          { id: 'w2-d3-s4', label: 'Slot 4', time: '4:30 – 5:10 PM' },
-        ]},
-        { name: 'Thursday', date: '2026-08-13', slots: [
-          { id: 'w2-d4-s1', label: 'Slot 1', time: '9:30 – 10:10 AM' },
-          { id: 'w2-d4-s2', label: 'Slot 2', time: '11:30 AM – 12:10 PM' },
-          { id: 'w2-d4-s3', label: 'Slot 3', time: '2:30 – 3:10 PM' },
-          { id: 'w2-d4-s4', label: 'Slot 4', time: '4:30 – 5:10 PM' },
-        ]},
-        { name: 'Friday', date: '2026-08-14', slots: [
-          { id: 'w2-d5-s1', label: 'Slot 1', time: '9:30 – 10:10 AM' },
-          { id: 'w2-d5-s2', label: 'Slot 2', time: '11:30 AM – 12:10 PM' },
-          { id: 'w2-d5-s3', label: 'Slot 3', time: '2:30 – 3:10 PM' },
-          { id: 'w2-d5-s4', label: 'Slot 4', time: '4:30 – 5:10 PM' },
-        ]},
-        { name: 'Saturday', date: '2026-08-15', slots: [
-          { id: 'w2-d6-s1', label: 'Slot 1', time: '9:30 – 10:10 AM' },
-          { id: 'w2-d6-s2', label: 'Slot 2', time: '11:30 AM – 12:10 PM' },
-          { id: 'w2-d6-s3', label: 'Slot 3', time: '2:30 – 3:10 PM' },
-          { id: 'w2-d6-s4', label: 'Slot 4', time: '4:30 – 5:10 PM' },
-        ]},
-        { name: 'Sunday', date: '2026-08-16', sunday: true, testId: 'w2-d7-test' },
-      ],
-    },
-    {
-      id: 3,
-      label: 'Week 3',
-      range: '17 Aug – 23 Aug',
-      duration: 60,
-      startDate: '2026-08-17',
-      days: [
-        { name: 'Monday', date: '2026-08-17', slots: [
-          { id: 'w3-d1-s1', label: 'Slot 1', time: '9:30 – 10:30 AM' },
-          { id: 'w3-d1-s2', label: 'Slot 2', time: '11:30 AM – 12:30 PM' },
-          { id: 'w3-d1-s3', label: 'Slot 3', time: '2:30 – 3:30 PM' },
-          { id: 'w3-d1-s4', label: 'Slot 4', time: '4:30 – 5:30 PM' },
-        ]},
-        { name: 'Tuesday', date: '2026-08-18', slots: [
-          { id: 'w3-d2-s1', label: 'Slot 1', time: '9:30 – 10:30 AM' },
-          { id: 'w3-d2-s2', label: 'Slot 2', time: '11:30 AM – 12:30 PM' },
-          { id: 'w3-d2-s3', label: 'Slot 3', time: '2:30 – 3:30 PM' },
-          { id: 'w3-d2-s4', label: 'Slot 4', time: '4:30 – 5:30 PM' },
-        ]},
-        { name: 'Wednesday', date: '2026-08-19', slots: [
-          { id: 'w3-d3-s1', label: 'Slot 1', time: '9:30 – 10:30 AM' },
-          { id: 'w3-d3-s2', label: 'Slot 2', time: '11:30 AM – 12:30 PM' },
-          { id: 'w3-d3-s3', label: 'Slot 3', time: '2:30 – 3:30 PM' },
-          { id: 'w3-d3-s4', label: 'Slot 4', time: '4:30 – 5:30 PM' },
-        ]},
-        { name: 'Thursday', date: '2026-08-20', slots: [
-          { id: 'w3-d4-s1', label: 'Slot 1', time: '9:30 – 10:30 AM' },
-          { id: 'w3-d4-s2', label: 'Slot 2', time: '11:30 AM – 12:30 PM' },
-          { id: 'w3-d4-s3', label: 'Slot 3', time: '2:30 – 3:30 PM' },
-          { id: 'w3-d4-s4', label: 'Slot 4', time: '4:30 – 5:30 PM' },
-        ]},
-        { name: 'Friday', date: '2026-08-21', slots: [
-          { id: 'w3-d5-s1', label: 'Slot 1', time: '9:30 – 10:30 AM' },
-          { id: 'w3-d5-s2', label: 'Slot 2', time: '11:30 AM – 12:30 PM' },
-          { id: 'w3-d5-s3', label: 'Slot 3', time: '2:30 – 3:30 PM' },
-          { id: 'w3-d5-s4', label: 'Slot 4', time: '4:30 – 5:30 PM' },
-        ]},
-        { name: 'Saturday', date: '2026-08-22', slots: [
-          { id: 'w3-d6-s1', label: 'Slot 1', time: '9:30 – 10:30 AM' },
-          { id: 'w3-d6-s2', label: 'Slot 2', time: '11:30 AM – 12:30 PM' },
-          { id: 'w3-d6-s3', label: 'Slot 3', time: '2:30 – 3:30 PM' },
-          { id: 'w3-d6-s4', label: 'Slot 4', time: '4:30 – 5:30 PM' },
-        ]},
-        { name: 'Sunday', date: '2026-08-23', sunday: true, testId: 'w3-d7-test' },
-      ],
-    },
-    {
-      id: 4,
-      label: 'Week 4',
-      range: '24 Aug – 30 Aug',
-      duration: 90,
-      startDate: '2026-08-24',
-      days: [
-        { name: 'Monday', date: '2026-08-24', slots: [
-          { id: 'w4-d1-s1', label: 'Slot 1', time: '9:30 – 11:00 AM' },
-          { id: 'w4-d1-s2', label: 'Slot 2', time: '11:30 AM – 1:00 PM' },
-          { id: 'w4-d1-s3', label: 'Slot 3', time: '2:30 – 4:00 PM' },
-          { id: 'w4-d1-s4', label: 'Slot 4', time: '4:30 – 6:00 PM' },
-        ]},
-        { name: 'Tuesday', date: '2026-08-25', slots: [
-          { id: 'w4-d2-s1', label: 'Slot 1', time: '9:30 – 11:00 AM' },
-          { id: 'w4-d2-s2', label: 'Slot 2', time: '11:30 AM – 1:00 PM' },
-          { id: 'w4-d2-s3', label: 'Slot 3', time: '2:30 – 4:00 PM' },
-          { id: 'w4-d2-s4', label: 'Slot 4', time: '4:30 – 6:00 PM' },
-        ]},
-        { name: 'Wednesday', date: '2026-08-26', slots: [
-          { id: 'w4-d3-s1', label: 'Slot 1', time: '9:30 – 11:00 AM' },
-          { id: 'w4-d3-s2', label: 'Slot 2', time: '11:30 AM – 1:00 PM' },
-          { id: 'w4-d3-s3', label: 'Slot 3', time: '2:30 – 4:00 PM' },
-          { id: 'w4-d3-s4', label: 'Slot 4', time: '4:30 – 6:00 PM' },
-        ]},
-        { name: 'Thursday', date: '2026-08-27', slots: [
-          { id: 'w4-d4-s1', label: 'Slot 1', time: '9:30 – 11:00 AM' },
-          { id: 'w4-d4-s2', label: 'Slot 2', time: '11:30 AM – 1:00 PM' },
-          { id: 'w4-d4-s3', label: 'Slot 3', time: '2:30 – 4:00 PM' },
-          { id: 'w4-d4-s4', label: 'Slot 4', time: '4:30 – 6:00 PM' },
-        ]},
-        { name: 'Friday', date: '2026-08-28', slots: [
-          { id: 'w4-d5-s1', label: 'Slot 1', time: '9:30 – 11:00 AM' },
-          { id: 'w4-d5-s2', label: 'Slot 2', time: '11:30 AM – 1:00 PM' },
-          { id: 'w4-d5-s3', label: 'Slot 3', time: '2:30 – 4:00 PM' },
-          { id: 'w4-d5-s4', label: 'Slot 4', time: '4:30 – 6:00 PM' },
-        ]},
-        { name: 'Saturday', date: '2026-08-29', slots: [
-          { id: 'w4-d6-s1', label: 'Slot 1', time: '9:30 – 11:00 AM' },
-          { id: 'w4-d6-s2', label: 'Slot 2', time: '11:30 AM – 1:00 PM' },
-          { id: 'w4-d6-s3', label: 'Slot 3', time: '2:30 – 4:00 PM' },
-          { id: 'w4-d6-s4', label: 'Slot 4', time: '4:30 – 6:00 PM' },
-        ]},
-        { name: 'Sunday', date: '2026-08-30', sunday: true, testId: 'w4-d7-test' },
-      ],
-    },
+  const { progressKey, localDateKey, parseLocalDate, dateAfter, syncDatePicker, readStartDate, writeStartDate } = window.StudyCalendar;
+  const WEEK_COUNT = 4;
+  const WEEKDAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+  const SLOT_TIMES = [
+    ['10:00', '11:30'],
+    ['12:00', '13:30'],
+    ['14:30', '16:30'],
+    ['18:30', '20:30']
   ];
+  const dailyMinutes = SLOT_TIMES.reduce((total, [start, end]) => total + minuteOfDay(end) - minuteOfDay(start), 0);
+  const dateFormat = new Intl.DateTimeFormat('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const weekdayFormat = new Intl.DateTimeFormat('en-IN', { weekday: 'long' });
+  const startPicker = document.getElementById('start-date');
+  const startWarning = document.getElementById('start-warning');
+  const storageWarning = document.getElementById('date-storage-warning');
 
   const STATUS_CYCLE = ['pending', 'done', 'missed'];
   const STATUS_ICON = { pending: '○', done: '✓', missed: '✗' };
 
   let data = loadData();
-  let activeWeek = getCurrentWeekId();
+  let startDate = '';
+  let weeks = [];
+  let activeWeek;
+
+  function minuteOfDay(time) {
+    const [hours, minutes] = time.split(':').map(Number);
+    return hours * 60 + minutes;
+  }
+
+  function formatDuration(minutes) {
+    const hours = Math.floor(minutes / 60);
+    const remainder = minutes % 60;
+    return hours + ' h' + (remainder ? ' ' + remainder + ' min' : '');
+  }
+
+  function buildWeeks(start, todayKey) {
+    return Array.from({ length: WEEK_COUNT }, (_, weekIndex) => {
+      const id = weekIndex + 1;
+      const days = WEEKDAYS.map((name, dayIndex) => {
+        const date = start ? dateAfter(start, weekIndex * 7 + dayIndex) : null;
+        const day = {
+          name: date ? weekdayFormat.format(date) : name,
+          date,
+          today: date ? localDateKey(date) === todayKey : false
+        };
+        const dayId = 'w' + id + '-d' + (dayIndex + 1);
+        if (dayIndex === WEEKDAYS.length - 1) return { ...day, testId: dayId + '-test' };
+        const slots = SLOT_TIMES.map(([from, to], slotIndex) => ({
+          id: dayId + '-s' + (slotIndex + 1),
+          label: 'Slot ' + (slotIndex + 1),
+          time: from + ' – ' + to
+        }));
+        return { ...day, slots };
+      });
+      const range = start ? dateFormat.format(days[0].date) + ' – ' + dateFormat.format(days.at(-1).date) : '';
+      return { id, days, range, label: 'Week ' + id };
+    });
+  }
 
   function loadData() {
     try {
@@ -216,31 +82,32 @@
     return data[id];
   }
 
-  function formatDate(dateStr) {
-    const d = new Date(dateStr + 'T00:00:00');
-    return d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  function loadStartDate() {
+    try {
+      const date = readStartDate();
+      storageWarning.hidden = true;
+      return date;
+    } catch {
+      storageWarning.hidden = false;
+      return startDate;
+    }
   }
 
-  function getCurrentWeekId() {
-    const today = new Date();
-    const todayStr = today.toISOString().slice(0, 10);
+  function getCurrentWeekId(todayKey) {
+    if (!startDate || todayKey < startDate) return 1;
+    return weeks.find(week => week.days.some(day => day.today))?.id ?? weeks.at(-1).id;
+  }
 
-    for (const week of WEEKS) {
-      const lastDay = week.days[week.days.length - 1].date;
-      const firstDay = week.days[0].date;
-      if (todayStr >= firstDay && todayStr <= lastDay) {
-        return week.id;
-      }
-    }
-
-    if (todayStr < WEEKS[0].days[0].date) return 1;
-    return WEEKS[WEEKS.length - 1].id;
+  function dayHeading(day) {
+    const date = day.date ? ' <span class="day-date">' + dateFormat.format(day.date) + '</span>' : '';
+    const badge = day.today ? ' <span class="day-today">TODAY</span>' : '';
+    return '<span class="day-name">' + day.name + '</span>' + date + badge;
   }
 
   function getAllSlotIds(week) {
     const ids = [];
     week.days.forEach(function (day) {
-      if (day.sunday) {
+      if (day.testId) {
         ids.push(day.testId);
       } else {
         day.slots.forEach(function (slot) {
@@ -267,7 +134,7 @@
 
   function getOverallStats() {
     let done = 0, missed = 0, pending = 0, total = 0;
-    WEEKS.forEach(function (week) {
+    weeks.forEach(function (week) {
       const s = getWeekStats(week);
       done += s.done;
       missed += s.missed;
@@ -333,16 +200,14 @@
     return row;
   }
 
-  function renderSundayDay(day) {
+  function renderTestDay(day) {
     const entry = getEntry(day.testId);
     const card = document.createElement('article');
     card.className = 'day-card';
 
     const header = document.createElement('div');
     header.className = 'day-header';
-    header.innerHTML =
-      '<span class="day-name">' + day.name + '</span>' +
-      '<span class="day-date">' + formatDate(day.date) + '</span>';
+    header.innerHTML = '<div>' + dayHeading(day) + '</div>';
     card.appendChild(header);
 
     const body = document.createElement('div');
@@ -406,8 +271,7 @@
     const header = document.createElement('div');
     header.className = 'day-header';
     header.innerHTML =
-      '<div><span class="day-name">' + day.name + '</span> ' +
-      '<span class="day-date">' + formatDate(day.date) + '</span></div>' +
+      '<div>' + dayHeading(day) + '</div>' +
       '<span class="day-progress">' + dayDone + '/' + day.slots.length + ' done</span>';
     card.appendChild(header);
 
@@ -462,8 +326,8 @@
 
     panel.innerHTML =
       '<div class="week-header">' +
-        '<div class="week-title">' + week.label + ' · ' + week.range + '</div>' +
-        '<div class="week-meta">' + week.duration + ' minutes per slot · Mon–Sat study · Sunday test</div>' +
+        '<div class="week-title">' + week.label + (week.range ? ' · ' + week.range : '') + '</div>' +
+        '<div class="week-meta">Four slots per study day · Weekly test on Day 7</div>' +
         '<div class="progress-section">' +
           '<div class="progress-label-row">' +
             '<span>Week Progress</span>' +
@@ -482,10 +346,9 @@
             '<div class="mini-chart">' +
               '<div class="mini-chart-title">Daily Target</div>' +
               '<div style="font-size:0.85rem;color:var(--text-muted);padding:0.5rem 0">' +
-                'Har din <strong style="color:var(--text)">' + week.duration + ' min × 4 slots</strong> = ' +
-                '<strong style="color:var(--accent)">' + (week.duration * 4) + ' min/day</strong><br><br>' +
-                'Week total (Mon–Sat): <strong style="color:var(--text)">' + (week.duration * 4 * 6) + ' min</strong> study<br>' +
-                'Plus Sunday weekly test (3 hours)' +
+                '<strong style="color:var(--accent)">' + formatDuration(dailyMinutes) + '</strong> per study day<br><br>' +
+                'Study time (6 days): <strong style="color:var(--text)">' + formatDuration(dailyMinutes * 6) + '</strong><br>' +
+                'Plus weekly test (3 hours)' +
               '</div>' +
             '</div>' +
           '</div>' +
@@ -493,8 +356,8 @@
       '</div>';
 
     week.days.forEach(function (day) {
-      if (day.sunday) {
-        panel.appendChild(renderSundayDay(day));
+      if (day.testId) {
+        panel.appendChild(renderTestDay(day));
       } else {
         panel.appendChild(renderWeekday(day));
       }
@@ -506,7 +369,7 @@
   function renderWeekNav() {
     const nav = document.getElementById('weekNav');
     nav.innerHTML = '';
-    WEEKS.forEach(function (week) {
+    weeks.forEach(function (week) {
       const stats = getWeekStats(week);
       const tab = document.createElement('button');
       tab.type = 'button';
@@ -530,7 +393,7 @@
     document.getElementById('totalPending').textContent = overall.pending;
     document.getElementById('overallPercent').textContent = overall.percent + '%';
 
-    WEEKS.forEach(function (week) {
+    weeks.forEach(function (week) {
       const panel = document.getElementById('week-' + week.id);
       if (!panel) return;
 
@@ -568,7 +431,7 @@
       }
 
       week.days.forEach(function (day) {
-        if (day.sunday || !day.slots) return;
+        if (day.testId) return;
         const dayDone = day.slots.filter(function (s) { return getEntry(s.id).status === 'done'; }).length;
         const cards = panel.querySelectorAll('.day-card');
         cards.forEach(function (card) {
@@ -582,19 +445,55 @@
     });
 
     const tabs = document.querySelectorAll('.week-tab');
-    WEEKS.forEach(function (week, i) {
+    weeks.forEach(function (week, i) {
       const stats = getWeekStats(week);
       if (tabs[i]) tabs[i].textContent = week.label + ' (' + stats.percent + '%)';
     });
   }
 
-  function init() {
-    const main = document.getElementById('mainContent');
-    WEEKS.forEach(function (week) {
-      main.appendChild(renderWeekPanel(week));
-    });
+  function renderCalendar(date) {
+    startDate = date;
+    syncDatePicker(startPicker, startWarning, startDate);
+    const todayKey = localDateKey(new Date());
+    weeks = buildWeeks(parseLocalDate(startDate), todayKey);
+    activeWeek = getCurrentWeekId(todayKey);
+    document.getElementById('mainContent').replaceChildren(...weeks.map(renderWeekPanel));
     renderWeekNav();
     updateAllStats();
+  }
+
+  function syncSharedStartDate() {
+    const date = loadStartDate();
+    if (date !== startDate) renderCalendar(date);
+  }
+
+  function init() {
+    renderCalendar(loadStartDate());
+
+    startPicker.addEventListener('change', function () {
+      const date = startPicker.value;
+      if (startPicker.validity.badInput || (date && !parseLocalDate(date))) {
+        syncDatePicker(startPicker, startWarning, startDate);
+        return;
+      }
+      if (date === startDate) return;
+      try {
+        writeStartDate(date);
+        storageWarning.hidden = true;
+      } catch {
+        storageWarning.hidden = false;
+        syncDatePicker(startPicker, startWarning, startDate);
+        return;
+      }
+      renderCalendar(date);
+    });
+
+    window.addEventListener('storage', event => {
+      if (event.key === progressKey || event.key === null) syncSharedStartDate();
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) syncSharedStartDate();
+    });
 
     document.getElementById('resetBtn').addEventListener('click', function () {
       if (confirm('Saara saved data delete ho jayega. Sure ho?')) {

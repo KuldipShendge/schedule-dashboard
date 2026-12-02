@@ -2,7 +2,7 @@
   'use strict';
 
   const plan = window.DA_PLAN;
-  const progressKey = 'da30-plan-progress-v1';
+  const { progressKey, freshProgress, localDateKey, parseLocalDate, dateAfter, syncDatePicker } = window.StudyCalendar;
   const questionsKey = 'da30-plan-questions-v1';
   const dayByNumber = new Map(plan.days.map(day => [day.n, day]));
   const weekNumbers = [...new Set(plan.days.map(day => day.week))];
@@ -67,36 +67,10 @@
     return Math.max(0.1, Math.min(99.9, Math.round(checked / total * 1000) / 10));
   }
 
-  function localDateKey(date) {
-    return [
-      String(date.getFullYear()).padStart(4, '0'),
-      String(date.getMonth() + 1).padStart(2, '0'),
-      String(date.getDate()).padStart(2, '0')
-    ].join('-');
-  }
-
-  function parseLocalDate(value) {
-    if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return null;
-    const [year, month, date] = value.split('-').map(Number);
-    if (year < 1) return null;
-    const result = new Date(0);
-    result.setHours(12, 0, 0, 0);
-    result.setFullYear(year, month - 1, date);
-    return localDateKey(result) === value ? result : null;
-  }
-
   function calendarDates(startDate) {
     const start = parseLocalDate(startDate);
     if (!start) return new Map();
-    return new Map(plan.days.map(day => {
-      const date = new Date(start);
-      date.setDate(date.getDate() + day.n - 1);
-      return [day.n, date];
-    }));
-  }
-
-  function freshProgress() {
-    return { v: 1, startDate: '', ui: { introOpen: {}, openDay: null, week: 1 }, days: {} };
+    return new Map(plan.days.map(day => [day.n, dateAfter(start, day.n - 1)]));
   }
 
   const isObject = value => value !== null && typeof value === 'object' && !Array.isArray(value);
@@ -174,25 +148,30 @@
     try {
       if (value === null) localStorage.removeItem(key);
       else localStorage.setItem(key, JSON.stringify(value));
+      return true;
     } catch {
       byId('storage-warning').hidden = false;
+      return false;
     }
   }
 
   let progress = readStorage(progressKey, validProgress) ?? freshProgress();
+  let savedStartDate = progress.startDate;
   let questions = detailsPage ? {} : readStorage(questionsKey, validQuestions)?.questions ?? {};
   let notesSaveTimer;
 
-  function syncSavedIntro() {
+  function syncSavedPreferences({ keepIntro = true, keepStartDate = true } = {}) {
+    if (!keepIntro && !keepStartDate) return;
     const saved = readStorage(progressKey, validProgress);
-    if (saved) progress.ui.introOpen = saved.ui.introOpen;
+    if (keepIntro && saved) progress.ui.introOpen = saved.ui.introOpen;
+    if (keepStartDate && saved) updateSharedStartDate(saved.startDate);
   }
 
-  function saveProgress({ keepIntro = true } = {}) {
+  function saveProgress(options) {
     clearTimeout(notesSaveTimer);
     notesSaveTimer = undefined;
-    if (keepIntro) syncSavedIntro();
-    writeStorage(progressKey, progress);
+    syncSavedPreferences(options);
+    if (writeStorage(progressKey, progress)) savedStartDate = progress.startDate;
   }
 
   function dayState(n) {
@@ -771,9 +750,29 @@
   }
 
   function syncDate() {
-    byId('start-date').value = progress.startDate;
-    const start = parseLocalDate(progress.startDate);
-    byId('start-warning').hidden = !start || start.getDay() === 1;
+    syncDatePicker(byId('start-date'), byId('start-warning'), progress.startDate);
+  }
+
+  function applyStartDate(date) {
+    clearDayLink();
+    progress.startDate = date;
+    progress.ui.week = 1;
+    progress.ui.openDay = null;
+    chooseDateView();
+    syncDate();
+    syncView(true);
+    refreshMetrics();
+  }
+
+  function updateSharedStartDate(date) {
+    if (date === savedStartDate) return;
+    savedStartDate = date;
+    if (date !== progress.startDate) applyStartDate(date);
+  }
+
+  function syncSharedStartDate() {
+    const saved = readStorage(progressKey, validProgress);
+    updateSharedStartDate(saved?.startDate ?? '');
   }
 
   function render() {
@@ -834,23 +833,17 @@
   byId('plan-target').textContent = plan.target;
   byId('start-date').addEventListener('change', event => {
     const date = event.target.value;
-    if (date && !parseLocalDate(date)) {
+    if (event.target.validity.badInput || (date && !parseLocalDate(date))) {
       syncDate();
       return;
     }
-    clearDayLink();
-    progress.startDate = date;
-    progress.ui.week = 1;
-    progress.ui.openDay = null;
-    chooseDateView();
-    syncDate();
-    syncView(true);
-    saveProgress();
-    refreshMetrics();
+    if (date === progress.startDate) return;
+    applyStartDate(date);
+    saveProgress({ keepStartDate: false });
   });
 
   byId('export-progress').addEventListener('click', () => {
-    syncSavedIntro();
+    syncSavedPreferences();
     const blob = new Blob([JSON.stringify(progress, null, 2)], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const link = element('a');
@@ -864,7 +857,7 @@
     if (!window.confirm('Replace the current plan progress with this backup?')) return;
     clearDayLink();
     progress = data;
-    saveProgress({ keepIntro: false });
+    saveProgress({ keepIntro: false, keepStartDate: false });
     render();
     message('Progress imported.');
   }, 'That file is not a valid DA Plan progress backup.');
@@ -885,18 +878,24 @@
   });
 
   byId('reset-progress').addEventListener('click', () => {
-    if (!window.confirm('Reset all DA Plan progress in this browser?')) return;
+    if (!window.confirm('Reset DA Plan progress and clear the shared start date in this browser?')) return;
     clearDayLink();
     progress = freshProgress();
     clearTimeout(notesSaveTimer);
     notesSaveTimer = undefined;
-    writeStorage(progressKey, null);
+    if (writeStorage(progressKey, null)) savedStartDate = '';
     render();
     message('Plan progress reset.');
   });
 
   window.addEventListener('pagehide', () => {
     if (notesSaveTimer !== undefined) saveProgress();
+  });
+  window.addEventListener('storage', event => {
+    if (event.key === progressKey || event.key === null) syncSharedStartDate();
+  });
+  window.addEventListener('pageshow', event => {
+    if (event.persisted) syncSharedStartDate();
   });
   chooseDateView();
   render();
